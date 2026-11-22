@@ -1,0 +1,11 @@
+/* DANH SÁCH BÀI HỌC
+   Muốn thêm bài mới: tạo tệp bai/bai-XX.js (chép một bài có sẵn rồi sửa nội dung),
+   sau đó thêm MỘT dòng vào danh sách dưới đây. Các bài cùng "chuong" được xếp chung một nhóm. */
+window.BAI_LIST=[
+ {id:"bai-08",so:8,ten:"Ấn Độ cổ đại",file:"bai/bai-08.js",chuong:"Chương 3. Xã hội cổ đại",mau:"#e07a2e",soPhan:9,
+  bieuTuong:'<svg viewBox="0 0 80 60"><rect width="80" height="60" fill="#fde9c4"/><path d="M0 18 L14 6 L26 16 L40 4 L54 15 L66 7 L80 17 V24 H0Z" fill="#c38f57"/><path d="M34 8 L40 4 L46 9Z" fill="#fff"/><path d="M8 60 C14 40 22 32 30 26 S 52 30 60 60Z" fill="#f2c77d"/><path d="M14 22 C20 32 16 42 22 58" stroke="#3f8fd4" stroke-width="3" fill="none"/><path d="M30 26 C44 30 56 34 74 46" stroke="#3f8fd4" stroke-width="3" fill="none"/><circle cx="58" cy="44" r="7" fill="#d94f8a" opacity=".2"/></svg>'},
+ {id:"bai-09",so:9,ten:"Trung Quốc từ thời cổ đại đến thế kỉ VII",file:"bai/bai-09.js",chuong:"Chương 3. Xã hội cổ đại",mau:"#c8342b",soPhan:9,
+  bieuTuong:'<svg viewBox="0 0 80 60"><rect width="80" height="60" fill="#fbe1d4"/><path d="M0 44 L10 36 L20 40 L30 30 L42 34 L54 24 L66 28 L80 20" stroke="#8a5a32" stroke-width="7" fill="none" stroke-linejoin="round"/><path d="M0 44 L10 36 L20 40 L30 30 L42 34 L54 24 L66 28 L80 20" stroke="#d9b98a" stroke-width="3" fill="none" stroke-dasharray="3 3"/><rect x="27" y="22" width="7" height="9" fill="#8a5a32"/><rect x="51" y="16" width="7" height="9" fill="#8a5a32"/><circle cx="64" cy="10" r="5" fill="#f29a1f"/></svg>'},
+ {id:"bai-10",so:10,ten:"Hy Lạp và La Mã cổ đại",file:"bai/bai-10.js",chuong:"Chương 3. Xã hội cổ đại",mau:"#2f6fb8",soPhan:9,
+  bieuTuong:'<svg viewBox="0 0 80 60"><rect width="80" height="60" fill="#d8ecf8"/><rect y="46" width="80" height="14" fill="#7fb7e0"/><path d="M14 20 L40 8 L66 20Z" fill="#f4efe2" stroke="#9c8b6a"/><rect x="14" y="20" width="52" height="4" fill="#e9e1cc" stroke="#9c8b6a" stroke-width=".8"/><g fill="#f4efe2" stroke="#9c8b6a" stroke-width=".8"><rect x="17" y="24" width="5" height="18"/><rect x="27" y="24" width="5" height="18"/><rect x="37.5" y="24" width="5" height="18"/><rect x="48" y="24" width="5" height="18"/><rect x="58" y="24" width="5" height="18"/></g><rect x="12" y="42" width="56" height="4" fill="#e9e1cc" stroke="#9c8b6a" stroke-width=".8"/></svg>'}
+];
