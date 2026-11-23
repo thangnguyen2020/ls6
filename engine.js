@@ -33,11 +33,101 @@ var VE={
     s+=(extra||"");
     return '<svg class="ill map-ill" viewBox="0 0 '+M.W+' '+M.H+'" role="img" aria-label="Lược đồ (tự vẽ)">'+s+'</svg>';
   },
+  /* đổi kinh độ, vĩ độ sang toạ độ trên lược đồ M */
+  P:function(M,lon,lat){var p=M.pj;return [Math.round((lon-p[0])*p[2]*10)/10,Math.round((p[1]-lat)*p[3]*10)/10]},
   dot:function(x,y,t,o){o=o||{};return '<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="#e0322a" stroke="#fff" stroke-width="1.2"/>'+VE.T(x+(o.dx==null?8:o.dx),y+(o.dy==null?4:o.dy),t,{s:o.s||12,a:o.a||"start",b:o.b})},
   legend:function(x,y,items){var h=14+items.length*20,s='<g transform="translate('+x+' '+y+')"><rect width="'+(items.w||160)+'" height="'+h+'" rx="6" fill="#fffaf0" stroke="#b08a52"/>';
     items.forEach(function(it,i){var yy=18+i*20;s+='<g transform="translate(16 '+yy+')">'+it[0]+'</g>'+VE.T(30,yy+4,it[1],{s:12,a:"start"})});return s+'</g>'},
   mountains:function(pts,big){var s="";pts.forEach(function(p){var w=big?14:11,h=big?20:16;s+='<path d="M'+(p[0]-w)+' '+(p[1]+h/2)+' L'+p[0]+' '+(p[1]-h/2)+' L'+(p[0]+w)+' '+(p[1]+h/2)+'Z" fill="#c38f57" stroke="#8a5a32" stroke-width="1.2"/><path d="M'+(p[0]-w*.38)+' '+(p[1]-h*.1)+' L'+p[0]+' '+(p[1]-h/2)+' L'+(p[0]+w*.38)+' '+(p[1]-h*.1)+'Z" fill="#fff"/>'});return s}
 };
+/* ---- mẫu vẽ dùng chung (người, voi, thuyền, trống đồng, tháp...) ---- */
+VE.sky=function(id,a,b){return '<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>'};
+VE.may=function(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+s+')" fill="#fff" opacity=".9"><ellipse cx="0" cy="0" rx="30" ry="12"/><ellipse cx="-16" cy="-8" rx="16" ry="12"/><ellipse cx="12" cy="-12" rx="18" ry="14"/></g>'};
+VE.the=function(x,y,w,h,fill,stroke){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="14" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2.5"/>'};
+/* người: o={ao,quan,toc:"bui"|"non"|"mu-long"|"khan",tay:"len"|"giao"|"cam",cam:svg, s, lat} */
+VE.nguoi=function(x,y,o){o=o||{};var s=o.s||1,da=o.da||"#e8b48a",ao=o.ao||"#8a5a32",q=o.quan||ao;
+  var r='<g transform="translate('+x+' '+y+') scale('+(o.lat?-s:s)+' '+s+')">';
+  r+='<ellipse cx="0" cy="44" rx="14" ry="3" fill="rgba(0,0,0,.18)"/>';
+  r+='<path d="M-6 18 L-8 42 M6 18 L8 42" stroke="'+da+'" stroke-width="5" stroke-linecap="round"/>';
+  r+=o.vay?'<path d="M-11 6 L11 6 L14 34 L-14 34Z" fill="'+q+'"/>':'<path d="M-9 8 L9 8 L8 22 L-8 22Z" fill="'+q+'"/>';
+  r+='<path d="M-10 -12 Q0 -16 10 -12 L11 10 L-11 10Z" fill="'+ao+'"/>';
+  var tay=o.tay||"thong";
+  if(tay==="len")r+='<path d="M-9 -9 L-18 -26 M9 -9 L18 -26" stroke="'+da+'" stroke-width="4.5" stroke-linecap="round"/>';
+  else if(tay==="cam")r+='<path d="M-9 -9 L-14 6 M9 -9 L20 -6" stroke="'+da+'" stroke-width="4.5" stroke-linecap="round"/>'+(o.cam||"");
+  else if(tay==="chi")r+='<path d="M-9 -9 L-14 6 M9 -9 L24 -18" stroke="'+da+'" stroke-width="4.5" stroke-linecap="round"/>';
+  else r+='<path d="M-9 -9 L-14 6 M9 -9 L14 6" stroke="'+da+'" stroke-width="4.5" stroke-linecap="round"/>';
+  r+='<circle cx="0" cy="-22" r="9" fill="'+da+'"/><circle cx="3" cy="-23" r="1.3" fill="#2b2340"/>';
+  var t=o.toc||"bui";
+  if(t==="bui")r+='<path d="M-9 -24 Q0 -34 9 -24 Q6 -30 0 -31 Q-6 -30 -9 -24Z" fill="#2b2340"/><circle cx="-6" cy="-31" r="4" fill="#2b2340"/>';
+  else if(t==="non")r+='<path d="M-16 -24 L0 -40 L16 -24Z" fill="#e9cf8a" stroke="#a5803d"/>';
+  else if(t==="mu-long")r+='<path d="M-9 -26 Q0 -34 9 -26" fill="#2b2340"/>'+[-10,-4,2,8].map(function(d,i){return '<path d="M'+(d*.6)+' -29 q'+(d*.4)+' -14 '+(d*.9)+' -20" stroke="'+["#c8342b","#e3b31a","#2e9e5b","#c8342b"][i]+'" stroke-width="3" fill="none" stroke-linecap="round"/>'}).join("");
+  else if(t==="khan")r+='<path d="M-10 -24 Q0 -36 10 -24 L10 -27 Q0 -38 -10 -27Z" fill="'+(o.khan||"#c8342b")+'"/><path d="M8 -26 l8 6 l-2 3z" fill="'+(o.khan||"#c8342b")+'"/>';
+  else if(t==="mu")r+='<path d="M-12 -25 h24 l-4 -10 h-16z" fill="'+(o.mu||"#2b2340")+'"/>';
+  else if(t==="dai")r+='<path d="M-9 -24 Q0 -34 9 -24 Q8 -14 10 -4 L6 -4 Q4 -16 0 -30 Q-4 -16 -6 -4 L-10 -4 Q-8 -14 -9 -24Z" fill="#2b2340"/>';
+  return r+'</g>'};
+VE.voi=function(x,y,s,c,nguoiTren){c=c||"#9a8f86";var r='<g transform="translate('+x+' '+y+') scale('+s+')">';
+  r+='<ellipse cx="0" cy="58" rx="62" ry="6" fill="rgba(0,0,0,.18)"/>';
+  r+='<path d="M-44 20 v36 h14 v-30 M24 20 v36 h14 v-34 M-26 24 v32 h12 v-30 M8 24 v32 h12 v-30" fill="'+c+'" stroke="#5a524c" stroke-width="1.5"/>';
+  r+='<path d="M-56 4 Q-58 -36 -10 -38 Q30 -40 44 -14 Q50 10 40 28 L-48 28 Q-58 20 -56 4Z" fill="'+c+'" stroke="#5a524c" stroke-width="2"/>';
+  r+='<path d="M40 -22 Q70 -30 70 0 Q72 20 62 40 Q58 50 52 44 Q60 30 58 10 Q56 -6 44 -2Z" fill="'+c+'" stroke="#5a524c" stroke-width="2"/>';
+  r+='<path d="M30 -24 Q14 -8 30 12 Q44 6 44 -10Z" fill="#8a807a" stroke="#5a524c"/><circle cx="54" cy="-12" r="2.5" fill="#2b2340"/>';
+  r+='<path d="M58 6 q14 4 18 -6" stroke="#fffaf0" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  r+='<path d="M-30 -38 Q0 -48 26 -36 L22 -20 Q0 -26 -26 -20Z" fill="#c8342b" stroke="#7a1a12"/><path d="M-26 -20 Q0 -26 22 -20 L20 -12 Q0 -18 -24 -12Z" fill="#e3b31a"/>';
+  return r+(nguoiTren||"")+'</g>'};
+VE.thuyen=function(x,y,s,o){o=o||{};var c=o.mau||"#8a5432",r='<g transform="translate('+x+' '+y+') scale('+s+')">';
+  r+='<path d="M-70 -4 Q-60 16 -30 18 L30 18 Q60 16 74 -10 L66 -6 Q56 6 30 6 L-30 6 Q-56 6 -64 -8Z" fill="'+c+'" stroke="#4a2a10" stroke-width="2"/>';
+  if(o.dau)r+='<path d="M68 -8 q10 -10 6 -22 q-6 6 -8 4" fill="'+c+'" stroke="#4a2a10" stroke-width="2"/><circle cx="72" cy="-24" r="2" fill="#fff"/>';
+  if(o.buom)r+='<line x1="0" y1="6" x2="0" y2="-60" stroke="#4a2a10" stroke-width="3"/><path d="M2 -58 Q34 -34 2 -4Z" fill="'+o.buom+'" stroke="#9a8a6a"/>';
+  return r+(o.tren||"")+'</g>'};
+/* mặt trống đồng (mô phỏng đơn giản hoá) */
+VE.matTrong=function(cx,cy,R,id){var r='<g transform="translate('+cx+' '+cy+')">';
+  r+='<circle r="'+R+'" fill="#b98a3e" stroke="#6e4a1a" stroke-width="3"/>';
+  var rings=[.92,.8,.66,.5,.32,.2];rings.forEach(function(k){r+='<circle r="'+(R*k)+'" fill="none" stroke="#6e4a1a" stroke-width="1.5"/>'});
+  // ngôi sao giữa
+  var n=14,st="";for(var i=0;i<n*2;i++){var a=i/(n*2)*Math.PI*2,rr=i%2?R*.08:R*.2;st+=(i?"L":"M")+(Math.cos(a)*rr).toFixed(1)+" "+(Math.sin(a)*rr).toFixed(1)}
+  r+='<path d="'+st+'Z" fill="#f3d28b" stroke="#6e4a1a"/>';
+  // chim bay vòng ngoài (chim Lạc cách điệu)
+  r+='<g class="a-spin-slow" style="transform-origin:0 0">';
+  for(i=0;i<10;i++){var a2=i/10*360;r+='<g transform="rotate('+a2+') translate(0 '+(-R*.86)+')"><path d="M-10 0 q6 -6 14 -2 l6 -6 l-2 8 l8 2 l-10 2 q-8 4 -16 -4z" fill="#6e4a1a"/></g>'}
+  r+='</g>';
+  // vòng hoa văn răng cưa
+  for(i=0;i<36;i++){var a3=i/36*Math.PI*2;r+='<line x1="'+(Math.cos(a3)*R*.66).toFixed(1)+'" y1="'+(Math.sin(a3)*R*.66).toFixed(1)+'" x2="'+(Math.cos(a3)*R*.8).toFixed(1)+'" y2="'+(Math.sin(a3)*R*.8).toFixed(1)+'" stroke="#6e4a1a" stroke-width="1.2"/>'}
+  for(i=0;i<24;i++){var a4=i/24*Math.PI*2;r+='<circle cx="'+(Math.cos(a4)*R*.41).toFixed(1)+'" cy="'+(Math.sin(a4)*R*.41).toFixed(1)+'" r="'+(R*.03).toFixed(1)+'" fill="none" stroke="#6e4a1a"/>'}
+  return r+'</g>'};
+/* tháp Chăm */
+VE.thapCham=function(x,y,s,c){c=c||"#b5563a";var d="#7a3420",r='<g transform="translate('+x+' '+y+') scale('+s+')">';
+  r+='<rect x="-34" y="-70" width="68" height="70" fill="'+c+'" stroke="'+d+'" stroke-width="2"/>';
+  r+='<path d="M-14 0 v-34 q14 -16 28 0 v34z" fill="'+d+'"/>';
+  r+='<path d="M-34 -50 h68 M-34 -20 h-0" stroke="'+d+'"/><rect x="-30" y="-66" width="8" height="62" fill="'+d+'" opacity=".35"/><rect x="22" y="-66" width="8" height="62" fill="'+d+'" opacity=".35"/>';
+  r+='<rect x="-38" y="-78" width="76" height="10" fill="'+c+'" stroke="'+d+'"/>';
+  r+='<rect x="-26" y="-112" width="52" height="34" fill="'+c+'" stroke="'+d+'" stroke-width="2"/><rect x="-30" y="-118" width="60" height="8" fill="'+c+'" stroke="'+d+'"/>';
+  r+='<rect x="-18" y="-140" width="36" height="22" fill="'+c+'" stroke="'+d+'" stroke-width="2"/><path d="M-12 -140 Q0 -168 12 -140Z" fill="'+c+'" stroke="'+d+'" stroke-width="2"/>';
+  r+='<path d="M-38 -78 l-8 -10 M38 -78 l8 -10 M-30 -118 l-6 -8 M30 -118 l6 -8" stroke="'+d+'" stroke-width="4" stroke-linecap="round"/>';
+  return r+'</g>'};
+VE.nhaSan=function(x,y,s,c){c=c||"#a5743e";var r='<g transform="translate('+x+' '+y+') scale('+s+')">';
+  for(var i=0;i<5;i++)r+='<rect x="'+(-44+i*21)+'" y="-10" width="5" height="40" fill="#6e4a22"/>';
+  r+='<rect x="-50" y="-30" width="100" height="22" fill="'+c+'" stroke="#6e4a22"/><path d="M-26 -30 v22 M0 -30 v22 M26 -30 v22" stroke="#6e4a22"/>';
+  r+='<path d="M-66 -28 Q-58 -46 -40 -60 L40 -60 Q58 -46 66 -28 Q74 -26 80 -34 L70 -24 L-70 -24 L-80 -34 Q-74 -26 -66 -28Z" fill="#c9a24e" stroke="#7a5a22" stroke-width="2"/>';
+  r+='<path d="M-40 -60 Q-50 -72 -58 -70 M40 -60 Q50 -72 58 -70" stroke="#7a5a22" stroke-width="3" fill="none"/>';
+  r+='<path d="M10 30 L18 -8" stroke="#6e4a22" stroke-width="3"/><path d="M12 22 h8 M14 12 h8 M16 2 h6" stroke="#6e4a22" stroke-width="2"/>';
+  return r+'</g>'};
+VE.cuon=function(x,y,w,h,tit,sub,lines,c){c=c||"#8a1f12";var r='<g transform="translate('+x+' '+y+')">';
+  r+='<rect x="0" y="6" width="'+w+'" height="'+(h-12)+'" fill="#f6e2b6" stroke="#b6914a" stroke-width="1.5"/>';
+  r+='<rect x="-4" y="0" width="'+(w+8)+'" height="10" rx="5" fill="#b6844a" stroke="#7a5a22"/><rect x="-4" y="'+(h-10)+'" width="'+(w+8)+'" height="10" rx="5" fill="#b6844a" stroke="#7a5a22"/>';
+  r+=VE.T(w/2,30,tit,{s:15,b:800,c:c,disp:1})+(sub?VE.T(w/2,47,sub,{s:12,b:800,c:"#5c3a14"}):"");
+  (lines||[]).forEach(function(l,i){r+=VE.T(w/2,(sub?66:54)+i*16,l,{s:12,c:"#2b2340"})});
+  return r+'</g>'};
+VE.nui=function(x,y,w,h,c){return '<path d="M'+(x-w/2)+' '+y+' L'+x+' '+(y-h)+' L'+(x+w/2)+' '+y+'Z" fill="'+(c||"#7fa36a")+'"/>'};
+VE.lua=function(x,y,s){var r='<g transform="translate('+x+' '+y+') scale('+(s||1)+')"><path d="M0 0 V-26" stroke="#8a7a2a" stroke-width="2"/>';for(var i=0;i<5;i++)r+='<ellipse cx="'+(i%2?3:-3)+'" cy="'+(-24+i*4)+'" rx="2.5" ry="4" fill="#e3b31a"/>';return r+'<path d="M0 -6 q-10 -6 -12 -16 M0 -2 q10 -6 12 -14" stroke="#4caf6a" stroke-width="2" fill="none"/></g>'};
+VE.coc=function(x,y,h){return '<path d="M'+(x-4)+' '+y+' V'+(y-h+8)+' L'+x+' '+(y-h)+' L'+(x+4)+' '+(y-h+8)+' V'+y+'Z" fill="#6e4a22" stroke="#3a2a14"/><path d="M'+(x-3)+' '+(y-h+8)+' L'+x+' '+(y-h)+' L'+(x+3)+' '+(y-h+8)+'Z" fill="#6d7c86"/>'};
+VE.co=function(x,y,c,cls){return '<line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+(y-50)+'" stroke="#5c3a14" stroke-width="3"/><path class="'+(cls||"a-flag")+'" d="M'+x+' '+(y-50)+' L'+(x+30)+' '+(y-42)+' L'+x+' '+(y-32)+'Z" fill="'+(c||"#c8342b")+'"/>'};
+/* lược đồ Việt Nam: tô lãnh thổ Việt Nam ngày nay nhạt hơn, viền chấm gạch */
+VE.vnNen=function(M){return M.vn?'<path d="'+M.vn+'" fill="#fff4cf" opacity=".9"/>':""};
+VE.vnVien=function(M){return M.vn?'<path d="'+M.vn+'" fill="none" stroke="#8a6a3a" stroke-width="1.2" stroke-dasharray="7 3 2 3"/>':""};
+VE.muiTen=function(d,c,id,w){return '<path d="'+d+'" stroke="'+c+'" stroke-width="'+(w||4)+'" fill="none" stroke-linecap="round" marker-end="url(#'+id+')" class="a-dash" stroke-dasharray="12 6"/>'};
+VE.marker=function(id,c){return '<marker id="'+id+'" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+c+'"/></marker>'};
+VE.thanh=function(x,y,s,c){c=c||"#8a1f12";return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')"><path d="M-10 6 V-4 h4 v-4 h4 v4 h4 v-4 h4 v4 h4 V6 h-6 v-4 q-2 -3 -4 0 v4z" fill="'+c+'" stroke="#fff" stroke-width="1"/></g>'};
+VE.sao=function(x,y,r,c){var s="";for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;s+=(i?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+" "+(y+Math.sin(a)*rr).toFixed(1)}return '<path d="'+s+'Z" fill="'+(c||"#e0322a")+'" stroke="#fff" stroke-width="1"/>'};
 window.VE=VE;
 
 /* ---------- đăng kí bài ---------- */

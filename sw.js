@@ -1,8 +1,9 @@
 // Lưu app vào máy để mở được cả khi không có mạng.
 // Mỗi lần thêm bài mới: thêm tên tệp vào FILES và tăng số phiên bản ở CACHE (v2 -> v3...).
-var CACHE = "bong-ls6-v2";
+var CACHE = "bong-ls6-v3";
 var FILES = ["./", "./index.html", "./engine.js", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png",
-  "./bai/danh-sach.js", "./bai/bai-08.js", "./bai/bai-09.js", "./bai/bai-10.js"];
+  "./bai/danh-sach.js", 
+  "./bai/bai-08.js", "./bai/bai-09.js", "./bai/bai-10.js", "./bai/bai-11.js", "./bai/bai-12.js", "./bai/bai-13.js", "./bai/bai-14.js", "./bai/bai-15.js", "./bai/bai-16.js", "./bai/bai-17.js", "./bai/bai-18.js", "./bai/bai-19.js", "./bai/bai-20.js"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
   self.skipWaiting();
