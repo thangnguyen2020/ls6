@@ -227,7 +227,9 @@ function showMenu(){
   var html='<div class="guide">'+bongSvg()+'<div class="bubble">Chào con! Hôm nay mình học <b>bài nào</b>? Mỗi bài có bài học, trò chơi, thẻ nhớ, bản đồ, đố vui và bảng vẽ.</div></div>';
   Object.keys(chuong).forEach(function(c){
     html+='<h2 class="chuong">'+c+'</h2><div class="menu">';
-    chuong[c].forEach(function(b){var pr=S.bai[b.id]||{stars:0,badges:{},lessonDone:{}};var done=Object.keys(pr.lessonDone||{}).length,nb=Object.keys(pr.badges||{}).length,tot=b.soPhan||9;var pct=Math.min(100,Math.round(done/tot*100));
+    chuong[c].forEach(function(b){if(b.loai==="kiemtra"){var kt=(S.kiemTra||{})[b.id]||{lan:[]},lan=kt.lan||[],best=lan.reduce(function(m,x){return Math.max(m,x.tong||0)},0);
+        html+='<button class="lessoncard" data-id="'+b.id+'" style="--c:'+(b.mau||"#2f4fa8")+'"><span class="lc-num">'+(b.nhan||"Ôn tập")+'</span><span class="lc-name">'+b.ten+'</span><span class="lc-ill">'+(b.bieuTuong||"")+'</span><span class="lc-prog"><i style="width:'+Math.round(best*10)+'%"></i></span><span class="lc-meta"><span>'+(lan.length?"Đã làm "+lan.length+" lần":"Chưa làm")+'</span><span>'+(lan.length?'Cao nhất <b>'+String(Math.round(best*100)/100).replace(".",",")+'</b>/10':(b.moTa||""))+'</span></span></button>';return}
+      var pr=S.bai[b.id]||{stars:0,badges:{},lessonDone:{}};var done=Object.keys(pr.lessonDone||{}).length,nb=Object.keys(pr.badges||{}).length,tot=b.soPhan||9;var pct=Math.min(100,Math.round(done/tot*100));
       html+='<button class="lessoncard" data-id="'+b.id+'" style="--c:'+(b.mau||"#2f4fa8")+'"><span class="lc-num">Bài '+b.so+'</span><span class="lc-name">'+b.ten+'</span><span class="lc-ill">'+(b.bieuTuong||"")+'</span><span class="lc-prog"><i style="width:'+pct+'%"></i></span><span class="lc-meta"><span>'+(pct>=100?"Đã học xong":pct>0?"Đã học "+pct+"%":"Chưa học")+'</span><span><b>'+(pr.stars||0)+'</b> sao · <b>'+nb+'</b>/9 huy hiệu</span></span></button>'});
     html+='</div>';
   });
@@ -238,6 +240,12 @@ function showMenu(){
 }
 function openBai(id,tab){
   loadBai(id,function(m){if(!m){showMenu();return}
+    if(m.kiemTra){cur=m;try{speechSynthesis.cancel()}catch(e){}
+      document.title=m.ten;$("#title").innerHTML=m.ten+'<small>'+(m.phuDe||"Lịch sử 6")+'</small>';
+      $("#backBtn").hidden=false;$("#badgeBtn").hidden=true;$("#tabs").hidden=true;$("#starCount").textContent=totalStars();
+      var p=$("#panel");p.innerHTML="";S.kiemTra=S.kiemTra||{};
+      m.render(p,{S:S,save:save,el:el,$:$,shuffle:shuffle,toast:toast,beep:beep,cheer:cheer,bongSvg:bongSvg,speak:speak,openBai:openBai,showMenu:showMenu,LIST:LIST,setHash:setHash});
+      window.scrollTo(0,0);setHash(m.id);return}
     cur=m;lessonIdx=0;quiz=null;tlMode=1;mapMode="kham";
     document.title="Bài "+m.so+": "+m.ten;
     $("#title").innerHTML=m.ten+'<small>Lịch sử 6 · Bài '+m.so+'</small>';
@@ -245,7 +253,7 @@ function openBai(id,tab){
     goTab(VIEWS[tab]?tab:"hoc");
   });
 }
-$("#backBtn").onclick=showMenu;$("#badgeBtn").onclick=showBadges;
+$("#backBtn").onclick=function(){if(cur&&cur.truocKhiRoi&&cur.truocKhiRoi(showMenu)===false)return;showMenu()};$("#badgeBtn").onclick=showBadges;
 
 var VIEWS={};
 /* ---------- Học bài ---------- */
@@ -464,10 +472,10 @@ VIEWS.ve=function(p){
     var url=out.toDataURL("image/jpeg",.8);S.drawings.unshift(url);S.drawings=S.drawings.slice(0,8);save();award("ve");addStars(3);cheer(true);gal();toast("Đã cất tranh vào bộ sưu tập!")};
   function gal(){$("#gal").innerHTML=S.drawings.length?S.drawings.map(function(u){return '<img src="'+u+'" alt="Tranh con vẽ">'}).join(""):'<p class="hint">Chưa có tranh nào. Vẽ xong bấm “Cất vào bộ sưu tập” nhé.</p>'}
   gal();
-  var rt;window.onresize=function(){if(curTab!=="ve"||!cur)return;clearTimeout(rt);rt=setTimeout(function(){var keep=document.createElement("canvas");keep.width=cv.width;keep.height=cv.height;keep.getContext("2d").drawImage(cv,0,0);size();ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(keep,0,0,cv.width,cv.height);ctx.restore()},200)};
+  var rt;window.onresize=function(){if(curTab!=="ve"||!cur||cur.kiemTra)return;clearTimeout(rt);rt=setTimeout(function(){var keep=document.createElement("canvas");keep.width=cv.width;keep.height=cv.height;keep.getContext("2d").drawImage(cv,0,0);size();ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(keep,0,0,cv.width,cv.height);ctx.restore()},200)};
 };
 
 /* ---------- khởi động ---------- */
-function route(){var h=(location.hash||"").replace("#","");var m=/^(bai-\d+)(?:-(\w+))?$/.exec(h);if(m&&LIST.some(function(x){return x.id===m[1]}))openBai(m[1],m[2]||"hoc");else showMenu()}
+function route(){var h=(location.hash||"").replace("#","");if(LIST.some(function(x){return x.id===h&&x.loai==="kiemtra"})){openBai(h);return}var m=/^(bai-\d+)(?:-(\w+))?$/.exec(h);if(m&&LIST.some(function(x){return x.id===m[1]}))openBai(m[1],m[2]||"hoc");else showMenu()}
 route();
 })();
